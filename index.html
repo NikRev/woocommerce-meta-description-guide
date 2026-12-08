@@ -1,0 +1,157 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Как проверить длину meta description в опубликованном HTML | Queen Gym</title>
+  <meta name="description" content="Проверяем одно непустое meta description и считаем символы после разбора HTML. Пример из каталога Queen Gym, счётчик и скрипт для проверки.">
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="Как проверить длину meta description в опубликованном HTML">
+  <link rel="canonical" href="https://nikrev.github.io/woocommerce-meta-description-guide/">
+  <style>
+    :root {
+      color-scheme: light;
+      --ink: #242923;
+      --soft: #4b554c;
+      --paper: #f8f7f2;
+      --accent: #065643;
+      --light-accent: #e8f1ea;
+      --rule: #cbd6cb;
+      --warning: #952b2d;
+    }
+    *, *::before, *::after { box-sizing: border-box; }
+    html { background: var(--paper); color: var(--ink); }
+    body { margin: 0; font: 18px/1.65 system-ui, sans-serif; }
+    main { width: min(790px, calc(100% - 44px)); margin: 0 auto; padding: 58px 0 65px; }
+    header { border-bottom: 1px solid var(--rule); padding-bottom: 28px; }
+    h1, h2, p { margin: 0; }
+    h1, h2 { line-height: 1.14; letter-spacing: -0.035em; }
+    h1 {
+      font-size: clamp(36px, 6vw, 60px);
+      font-weight: 735;
+      max-width: 750px;
+      text-wrap: balance;
+    }
+    h2 { font-size: clamp(26px, 4.3vw, 34px); }
+    .intro { color: var(--soft); font-size: 20px; margin-top: 21px; }
+    .byline { color: var(--soft); font-size: 15px; margin-top: 18px; }
+    section { margin-top: 40px; }
+    section p { margin-top: 13px; }
+    code, pre { font: 0.9em/1.55 ui-monospace, SFMono-Regular, monospace; }
+    p code { overflow-wrap: anywhere; }
+    pre {
+      margin: 15px 0 0;
+      padding: 17px 19px;
+      white-space: pre-wrap;
+      overflow-wrap: anywhere;
+      color: #eff7ec;
+      background: #202b26;
+      border-radius: 12px;
+    }
+    pre code { font-size: inherit; }
+    a { color: var(--accent); text-decoration-thickness: 0.09em; text-underline-offset: 0.19em; }
+    a:focus-visible, button:focus-visible, textarea:focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; }
+    .tool {
+      background: var(--light-accent);
+      padding: 24px clamp(17px, 4vw, 31px);
+      border: 1px solid var(--rule);
+      border-radius: 17px;
+    }
+    .tool label { display: block; font-size: 16px; font-weight: 680; margin: 16px 0 6px; }
+    textarea {
+      display: block;
+      width: 100%;
+      min-height: 112px;
+      resize: vertical;
+      border: 1px solid #779182;
+      border-radius: 8px;
+      background: #fff;
+      color: var(--ink);
+      font: inherit;
+      padding: 9px 12px;
+    }
+    output {
+      display: block;
+      margin-top: 9px;
+      color: var(--accent);
+      font-size: 17px;
+      font-weight: 700;
+    }
+    output[data-state="too-long"] { color: var(--warning); }
+    .source-links { margin: 12px 0 0; padding-left: 1.3em; }
+    .source-links li + li { margin-top: 3px; }
+    @media (max-width: 520px) {
+      main { width: calc(100% - 32px); padding: 34px 0 46px; }
+      h1 { text-wrap: wrap; }
+      .intro { font-size: 18px; }
+      section { margin-top: 34px; }
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <article>
+      <header>
+        <h1>Как проверить длину meta description в опубликованном HTML</h1>
+        <p class="intro">В каталоге Queen Gym для метаописаний действует лимит 160 символов. Из открытой страницы берём один тег и считаем текст, который получается после разбора HTML.</p>
+        <p class="byline">Никита Ревин · Queen Gym</p>
+      </header>
+
+      <section aria-labelledby="parse">
+        <h2 id="parse">Берите значение из тега</h2>
+        <p>Откройте товарную страницу без входа в аккаунт и сохраните HTML. Внутри <code>head</code> найдите <code>meta name="description"</code>. Для подсчёта используйте значение его атрибута <code>content</code> после разбора HTML.</p>
+        <pre><code>&lt;meta name="description" content="Форма &amp;amp; аксессуары"&gt;</code></pre>
+        <p>В исходнике видно пять знаков <code>&amp;amp;</code>, хотя после разбора остаётся один <code>&amp;</code>. Для проверки сводим повторяющиеся пробельные символы к одному пробелу и убираем пробелы по краям. Считаем символы Unicode. Например, обычный эмодзи из одной кодовой точки занимает один символ, хотя в JavaScript свойство <code>length</code> вернёт два.</p>
+      </section>
+
+      <section class="tool" aria-labelledby="counter">
+        <h2 id="counter">Счётчик для готового текста</h2>
+        <p id="counter-help">Вставьте значение <code>content</code> после разбора HTML. Используем лимит каталога Queen Gym.</p>
+        <label for="description-input">Текст описания</label>
+        <textarea id="description-input" aria-describedby="counter-help" rows="3">Форма для гимнастики. Условное описание для проверки длины.</textarea>
+        <output id="description-result" for="description-input" aria-live="polite"></output>
+        <noscript><p>Для подсчёта при отключённом JavaScript используйте скрипт ниже.</p></noscript>
+      </section>
+
+      <section aria-labelledby="bulk">
+        <h2 id="bulk">Проверьте открытые карточки</h2>
+        <p>Скрипт проверяет сохранённый HTML и сообщает число символов. Пустой текст, два одноимённых метатега или превышение лимита считаются ошибкой. Так проверка обнаруживает и лишнее описание, которое может добавить второй плагин.</p>
+        <pre><code>python3 check_meta.py product.html</code></pre>
+        <p>При массовой выгрузке отмечайте редиректы отдельно. Если старый адрес перенаправляет на другую карточку, проверяйте метаописание конечной страницы.</p>
+        <p>2 декабря 2026 года в каталоге Queen Gym проверили <strong>355 действующих карточек</strong>. В каждой было по одному непустому описанию, самое длинное занимало <strong>158 символов</strong>. Ещё шесть товарных адресов перенаправляли на уже проверенные карточки.</p>
+        <p>Google выбирает сниппет под запрос. Он может использовать метаописание или подходящий фрагмент самой страницы. Длина отображаемого текста зависит в том числе от ширины экрана.</p>
+        <ul class="source-links">
+          <li><a href="check_meta.py" download>Скачать скрипт проверки HTML</a></li>
+          <li><a href="https://queengyms.ru/product-sitemap.xml">Карта товарных страниц Queen Gym</a></li>
+          <li><a href="https://developers.google.com/search/docs/appearance/snippet">Документация Google о сниппетах</a></li>
+        </ul>
+      </section>
+    </article>
+  </main>
+  <script>
+    const limit = 160;
+    const field = document.getElementById("description-input");
+    const result = document.getElementById("description-result");
+
+    function updateCount() {
+      const normalized = field.value.replace(/\p{White_Space}+/gu, " ")
+        .replace(/^ +| +$/g, "");
+      const length = [...normalized].length;
+
+      if (length === 0) {
+        result.textContent = "Описание пустое";
+        result.dataset.state = "too-long";
+        return;
+      }
+
+      result.textContent = length > limit
+        ? length + " из " + limit + " · превышение на " + (length - limit)
+        : length + " из " + limit + " · в пределах лимита";
+      result.dataset.state = length > limit ? "too-long" : "within-limit";
+    }
+
+    field.addEventListener("input", updateCount);
+    updateCount();
+  </script>
+</body>
+</html>
